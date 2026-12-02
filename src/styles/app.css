@@ -6413,9 +6413,10 @@ button.artistcard__hint:focus-visible {
    closed by a 3px rule across the full width, and the ink spine on the left
    names the octave its bank starts on, so the seam is also the label.
 
-   The phone screen is the instrument: the app becomes one viewport-tall column,
-   the readout takes what it needs and the banks divide everything left over, so
-   the keys grow with the phone instead of leaving paper under them. */
+   The phone screen is the instrument, and it is fixed: the app becomes one
+   viewport-tall column and the banks divide everything the foot row does not
+   use, so the keys never move under his hands. The name of what is held is a
+   line inside that foot row, at the height it already had. */
 :root {
   --bank-min: 52px;
 }
@@ -6456,51 +6457,81 @@ button.artistcard__hint:focus-visible {
 }
 .app:has(.freeplay--pad) .view {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   display: flex;
 }
+/* min-width: 0 matters: without it a long answer widens the whole column and
+   the keyboard grows under him instead of the name being clipped. */
 .freeplay--pad {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-/* The readout fits at rest. With the circle open it scrolls inside its own band
-   rather than pushing the keys off the bottom of the phone. */
-.freeplay--pad .freeplay__analysis {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0 12px;
-}
-.freeplay--pad .stage {
-  min-height: 0;
-  align-items: flex-start;
-  padding: 14px 12px 12px;
-}
-.freeplay--pad .readout__name {
-  font-size: clamp(32px, 12vw, 56px);
-  margin: 4px 0;
-}
-.freeplay--pad .readout__chips {
-  margin-top: 8px;
-  gap: 6px;
-}
-.freeplay--pad .notechip {
-  font-size: 17px;
-  padding: 5px 10px;
-  min-width: 40px;
-}
-.freeplay--pad .fnblock {
-  margin-top: 12px;
-  padding-top: 10px;
 }
 
-.freepads {
-  flex: 1 1 auto;
-  min-height: 0;
+/* The foot row: what is held on the left, the minutes on the right. Its height
+   is fixed at 44px, so a chord landing in it cannot push the keys anywhere. */
+.padbar {
+  flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
+  align-items: stretch;
+  min-height: 44px;
+  border-top: 3px solid var(--line);
+  border-bottom: 3px solid var(--line);
+}
+.padbar__now {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 10px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.padbar__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: clamp(15px, 4.6vw, 19px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.padbar__name.is-idle {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.padbar__notes {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+}
+.padbar__btn {
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 0;
+  border-left: 3px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.padbar__btn:disabled {
+  color: var(--muted);
+  cursor: default;
 }
 
 /* A logged session is one ruled row here, not the desk's stacked slab: it is a
@@ -6528,58 +6559,6 @@ button.artistcard__hint:focus-visible {
   padding: 4px 10px;
   font-size: 10px;
   white-space: nowrap;
-}
-
-/* The instrument's own foot: key, circle, and the minutes, in one ruled row. */
-.padbar {
-  flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  margin-top: 10px;
-  border-top: 3px solid var(--line);
-}
-.padbar > * {
-  min-height: 44px;
-  border: 0;
-  border-bottom: 3px solid var(--line);
-  border-radius: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  cursor: pointer;
-}
-.padbar > * + * {
-  border-left: 3px solid var(--line);
-}
-.padbar__key {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 4px 6px;
-  cursor: default;
-}
-.padbar__select {
-  min-height: 32px;
-  border: 2px solid var(--line);
-  border-radius: 0;
-  background: var(--field);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1px;
-}
-.padbar__btn.is-active {
-  background: var(--ink);
-  color: var(--bg);
-}
-.padbar__btn:disabled {
-  color: var(--muted);
-  cursor: default;
 }
 
 .banks {
@@ -6715,27 +6694,16 @@ button.artistcard__hint:focus-visible {
   }
 }
 
-/* A short screen turns the instrument on its side: the readout reads in the
-   left column, and the four banks stay stacked in the right one, so a bank is
-   still seven keys wide instead of four narrow ones. */
+/* A short screen has width to spare, so the stack turns on its side: two banks
+   across and two down, which keeps each key a key instead of a plank. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .freeplay--pad {
-    flex-direction: row;
-    gap: 10px;
+  .banks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
-  .freeplay--pad .readout__name {
-    font-size: 34px;
-  }
-  .freeplay--pad .freeplay__analysis {
-    flex: 0 0 34%;
-    padding: 0 0 0 12px;
-  }
-  .freeplay--pad .freepads {
-    flex: 1 1 auto;
-  }
-  .freeplay--pad .padbar {
-    margin-top: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  .bank:nth-child(-n + 2) {
+    border-top: 0;
   }
 }
 

@@ -158,15 +158,7 @@ export default function FreePlay({ session, onStartManual }) {
   if (isPhone()) {
     return (
       <FreePlayPad
-        keyId={keyId}
-        onKeyChange={(id) => {
-          setKeyId(id)
-          setKeySource('manual')
-          setOverriddenTrack(trackId)
-        }}
         showing={showing}
-        rawEmpty={analysis.kind === 'empty'}
-        fn={fn}
         held={held}
         session={session}
         onStartManual={onStartManual}
