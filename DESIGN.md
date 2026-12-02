@@ -135,6 +135,18 @@ Tokens: `--pad-key-h: 56px` (48px under a 700px viewport height), `--pad-gap: 6p
 
 Mobile run layout, under 768px: `TOUCH PAD` only in a run, single column, page scrolls above it. The masthead and nav doors are hidden for the duration of a run and LEAVE is the one exit; that returns about 270px of vertical budget. The session bar collapses to one 52px row (key, tabular timer, PAUSE, SOUND, LEAVE) and the run rail becomes a horizontal strip of 44px stage cells, ink-filled when current, green-ruled when passed. The stage card is a flex column below 768px and its reading order is forced to the order of the action: head, ask, verdict, lists, controls. At a 300px stage window the head, the chord prompt and the verdict still fit.
 
+### Free play — the octave stack
+
+The phone's FREE PLAY is `StackedPiano`, and it is a real keyboard rather than a pitch-class pad: four banks of the one-octave piano, C5 on top and C2 at the thumb, each bank seven whites and five blacks on the same `calc((var(--after) + 1) * 100% / 7)` geometry as `PianoKeys`. The stack is the whole range — nothing scrolls and no octave shift hides behind a gesture. Each bank is closed by a 3px rule across the full width and named on a 34px ink spine (`C5` … `C2` in `--bg` at 10px/800), so the seam between two octaves is also its label and the spine reads as one bar holding four shelves.
+
+The phone surface is chosen by `isPhone()` — coarse pointer, no hover — not by `useTouchInput`: a desktop without Web MIDI is still a desk and keeps the desk's FREE PLAY. When it is a phone, `.app:has(.freeplay--pad)` becomes a `100dvh` flex column with `overflow: hidden`. The masthead is dropped and the five doors collapse to one ruled strip — 44px cells, label only, active door ink-filled — so the readout and the keys get the rest. The readout keeps the height its content needs (`flex: 0 1 auto`), the banks divide everything left (`flex: 1 1 0`, `--bank-min: 52px`), and the page never scrolls. Keys therefore run 56px deep on a 664px screen and 183px on a 932px one, with the labels scaled by `13cqh` inside a `@supports (container-type: size)` block so the sheet reads the same at both.
+
+Key states: default `--panel` / `--ink`; held `--ink` fill with `--bg` text **and a 3px `--signal` inset frame** — without the frame a lit white key reads as a black key, which is the one thing a player must never have to work out. Blacks carry their name in `--muted-on-ink` so the pad can be read as well as played. `--t-stamp` 90ms colour flip, no transform. Targets are 50 x 56 or better on the shortest phone; the black key's 44px hit box only widens its own corner, as on the house keyboard.
+
+Below the readout, one 44px ruled row of two cells: `KEY` with the key select, and `START SESSION` (the manual session the desk logs minutes to). The circle of fifths stays on the desk — on a phone it was a page of wheel over the keys. Under `(orientation: landscape) and (max-height: 500px)` the instrument turns on its side — readout 34% left, the four banks still stacked in the right column so a bank stays seven keys wide instead of four narrow ones.
+
+Nothing here introduces a new pairing: paper on ink (12.64:1) for the spine, ink on `--panel` for the white labels, `--muted-on-ink` on ink (9.31:1) for the black labels, `--bg` on `--ink` for a held key, and the signal frame as a graphic only.
+
 ## SEVENTH HOUSE — the phone session
 
 On a touch-only device, `START TODAY` opens SEVENTH HOUSE instead of the graded set: the seven diatonic sevenths of the wheel's key, each built correctly twice, 14 chords to close the run. The key comes from the desk selection (tonight or bonus) and there is no key chooser inside the run — the bar states the key as plain text, `D MAJOR`, 11px on the ink bar, and every station's numeral is read in it.
@@ -159,7 +171,7 @@ The pip strip is a 7-column × 2-row ruled grid: column is the degree I..vii in 
 
 **Shell.** The shell switches on `data-input="touch"` (from `useTouchInput().touch`), never on width — an iPad is a phone here and a narrow desktop is not.
 
-- Nav is four doors, 2×2: SESSION, LESSONS, CRATE, LEDGER. The FREE PLAY door is hidden on touch only; the route still renders when deep-linked. The existing odd-last-door rule must not misfire — `display: none` still counts for `:nth-child`, so the LEDGER door needs its span reset.
+- Nav is five doors, 2×2 with LEDGER spanning the last row. FREE PLAY keeps its door on touch: the octave stack gives it a real phone surface. On that one route the five doors collapse to a single ruled strip of 44px cells — see Free play — the octave stack.
 - Desk order on touch: TONIGHT block, START (full width), wheel, house plan, open-session disclosure, rail. START sits above the wheel so the one action is on the first screen; the wheel is the key adjuster under it.
 - Removed on touch: the MIDI gate copy, `USE A KEYBOARD INSTEAD`, `CLASSIC SESSION`, the MIDI input select, `WHY THE SET` and the two-stage preview. Kept: the plan chip, `INPUT · TOUCH` as a read-only chip, the open-session disclosure.
 - The graded stage preview is replaced by a three-row house plan: `01 SEVEN CHORDS · BUILT FROM THE NAME`, `02 SINGLE NOTES BETWEEN`, `03 TWICE EACH · 14 CLEAR`.

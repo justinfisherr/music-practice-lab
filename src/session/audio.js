@@ -146,6 +146,35 @@ export function playBuzz() {
   }
 }
 
+// Strike exact MIDI note numbers, one tone each. The stacked free-play pad passes
+// the note it was pressed on, so the octave he tapped is the octave he hears;
+// playChord and playPhrase fold everything to C4 and cannot serve it.
+export function playNotes(notes, { duration = 1.3 } = {}) {
+  if (!soundOn || !notes?.length) return
+  const audio = getContext()
+  if (!audio) return
+  try {
+    if (audio.state === 'suspended') audio.resume().catch(() => {})
+    const t0 = audio.currentTime + 0.01
+    notes.forEach((note) => {
+      if (!Number.isFinite(note)) return
+      const osc = audio.createOscillator()
+      const gain = audio.createGain()
+      osc.type = 'triangle'
+      osc.frequency.value = midiToFreq(note)
+      gain.gain.setValueAtTime(0, t0)
+      gain.gain.linearRampToValueAtTime(0.13, t0 + 0.006)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration)
+      osc.connect(gain)
+      gain.connect(audio.destination)
+      osc.start(t0)
+      osc.stop(t0 + duration + 0.05)
+    })
+  } catch {
+    // a context blocked without a gesture must not swallow the press
+  }
+}
+
 export async function playPhrase(pcs, { gap = 0.45 } = {}) {
   if (!soundOn || !pcs?.length) return
   const audio = getContext()

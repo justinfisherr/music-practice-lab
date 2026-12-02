@@ -6,6 +6,8 @@ import { analyzeFunction } from '../data/chordFunction.js'
 import { keyById, MAJOR_KEYS, keyDisplay } from '../data/scales.js'
 import { buildTuneView, keyLabel } from '../data/tuneChords.js'
 import { unlockAudio } from '../session/audio.js'
+import { isPhone } from '../session/device.js'
+import FreePlayPad from './FreePlayPad.jsx'
 import MidiConnection from './MidiConnection.jsx'
 import FreePlayCircle from './FreePlayCircle.jsx'
 import PianoExample from './PianoExample.jsx'
@@ -16,6 +18,9 @@ import NowPlaying from './NowPlaying.jsx'
 // notes, intervals, and chords (inversions/slash chords included) — in a key
 // you choose, with its function and a circle of fifths. The tune on Spotify
 // sets that key for you and puts its changes on a grid you can comp.
+//
+// A phone gets none of that: it has no keyboard to play, so FreePlayPad is the
+// whole surface there — the octave stack and the name of what is held.
 export default function FreePlay({ session, onStartManual }) {
   const midi = useMidiContext()
   const held = midi.activeNotes
@@ -146,6 +151,28 @@ export default function FreePlay({ session, onStartManual }) {
     () => (showing?.kind === 'chord' ? analyzeFunction(showing, keyId) : null),
     [showing, keyId],
   )
+
+  // A phone has no keyboard and no room for the desk: the stack is the input and
+  // the keys take the screen. isPhone, not useTouchInput — a desktop browser
+  // without Web MIDI is still a desk and must not turn into a phone.
+  if (isPhone()) {
+    return (
+      <FreePlayPad
+        keyId={keyId}
+        onKeyChange={(id) => {
+          setKeyId(id)
+          setKeySource('manual')
+          setOverriddenTrack(trackId)
+        }}
+        showing={showing}
+        rawEmpty={analysis.kind === 'empty'}
+        fn={fn}
+        held={held}
+        session={session}
+        onStartManual={onStartManual}
+      />
+    )
+  }
 
   return (
     <div className="freeplay">

@@ -356,20 +356,11 @@ select {
   }
 }
 
-/* A phone keeps four doors: FREE PLAY is the third and its route still renders
-   when deep-linked. display:none still counts for :nth-child, so LEDGER's
-   full-width span has to be reset. */
-@media (pointer: coarse) and (hover: none) {
-  .nav .door:nth-child(3) {
-    display: none;
-  }
-  .nav .door:last-child:nth-child(odd) {
-    grid-column: auto;
-  }
-}
+/* A phone keeps every door: the stack gives free play a real phone surface, so
+   the third door is no longer hidden there. */
 @media (pointer: coarse) and (hover: none) and (min-width: 1024px) {
   .nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
@@ -6416,10 +6407,344 @@ button.artistcard__hint:focus-visible {
   }
 }
 
+/* ---- Free play on a phone: the octave stack ----
+   Four banks, one octave each, C5 on top and C2 at the thumb. The stack is the
+   range: nothing scrolls, and no shift hides behind a gesture. Each bank is
+   closed by a 3px rule across the full width, and the ink spine on the left
+   names the octave its bank starts on, so the seam is also the label.
+
+   The phone screen is the instrument: the app becomes one viewport-tall column,
+   the readout takes what it needs and the banks divide everything left over, so
+   the keys grow with the phone instead of leaving paper under them. */
+:root {
+  --bank-min: 52px;
+}
+.app:has(.freeplay--pad) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  padding: calc(10px + var(--safe-t)) 0 calc(var(--safe-b) + 6px);
+}
+/* The keys are the page here, so the masthead gives up its room and the five
+   doors become one ruled strip; the active door is still the ink anchor. */
+.app:has(.freeplay--pad) .masthead {
+  display: none;
+}
+.app:has(.freeplay--pad) .nav {
+  flex: 0 0 auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0 10px 10px;
+}
+.app:has(.freeplay--pad) .door {
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 4px;
+  text-align: center;
+}
+.app:has(.freeplay--pad) .door__label {
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.app:has(.freeplay--pad) .door__sub {
+  display: none;
+}
+/* The odd-last-door span is a two-column rule; five across never needs it. */
+.app:has(.freeplay--pad) .nav .door:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+.app:has(.freeplay--pad) .view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+.freeplay--pad {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* The readout fits at rest. With the circle open it scrolls inside its own band
+   rather than pushing the keys off the bottom of the phone. */
+.freeplay--pad .freeplay__analysis {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 12px;
+}
+.freeplay--pad .stage {
+  min-height: 0;
+  align-items: flex-start;
+  padding: 14px 12px 12px;
+}
+.freeplay--pad .readout__name {
+  font-size: clamp(32px, 12vw, 56px);
+  margin: 4px 0;
+}
+.freeplay--pad .readout__chips {
+  margin-top: 8px;
+  gap: 6px;
+}
+.freeplay--pad .notechip {
+  font-size: 17px;
+  padding: 5px 10px;
+  min-width: 40px;
+}
+.freeplay--pad .fnblock {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+.freepads {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A logged session is one ruled row here, not the desk's stacked slab: it is a
+   status line while he plays, and the keys keep the height. */
+.app:has(.freeplay--pad) .manualbar {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0 10px 10px;
+  padding: 4px 10px;
+  border-width: 0 0 3px;
+  box-shadow: none;
+}
+.app:has(.freeplay--pad) .manualbar .sessionbar__key {
+  overflow: hidden;
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.app:has(.freeplay--pad) .manualbar .sessionbar__timer {
+  font-size: 20px;
+}
+.app:has(.freeplay--pad) .manualbar .sessionbar__btn {
+  padding: 4px 10px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* The instrument's own foot: key, circle, and the minutes, in one ruled row. */
+.padbar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  margin-top: 10px;
+  border-top: 3px solid var(--line);
+}
+.padbar > * {
+  min-height: 44px;
+  border: 0;
+  border-bottom: 3px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+.padbar > * + * {
+  border-left: 3px solid var(--line);
+}
+.padbar__key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 6px;
+  cursor: default;
+}
+.padbar__select {
+  min-height: 32px;
+  border: 2px solid var(--line);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.padbar__btn.is-active {
+  background: var(--ink);
+  color: var(--bg);
+}
+.padbar__btn:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.banks {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bank {
+  flex: 1 1 0;
+  min-height: var(--bank-min);
+  display: grid;
+  grid-template-columns: 31px minmax(0, 1fr);
+  border-top: 3px solid var(--line);
+}
+.bank:first-child {
+  border-top: 0;
+}
+/* The spine: four ink slabs butt together into one bar, each naming its bank. */
+.bank__octave {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  border-right: 3px solid var(--line);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.bank__keys {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+.bank__white {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 6px;
+  border: 0;
+  border-right: 3px solid var(--line);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition:
+    background-color var(--t-stamp) linear,
+    color var(--t-stamp) linear;
+}
+/* On the rule between its two whites, as on every other piano in the app; the
+   44px hit box juts into the neighbouring whites. */
+.bank__black {
+  position: absolute;
+  top: 3px;
+  left: calc((var(--after) + 1) * 100% / 7);
+  z-index: 2;
+  width: calc(100% / 7 * 0.58);
+  height: 58%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--muted-on-ink);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition:
+    background-color var(--t-stamp) linear,
+    color var(--t-stamp) linear;
+}
+.bank__black::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(44px, 100%);
+  transform: translateX(-50%);
+}
+/* Held: the key inverts under a signal frame. Without the frame a lit white key
+   would read as another black key, which is the one thing a player must never
+   have to work out. */
+.bank__white.is-held {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: inset 0 0 0 3px var(--signal);
+}
+.bank__black.is-held {
+  color: var(--bg);
+  box-shadow: inset 0 0 0 3px var(--signal);
+}
+.bank__white:focus-visible,
+.bank__black:focus-visible {
+  z-index: 3;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* A bank is as tall as the phone allows, so its labels scale with it: the same
+   sheet reads the same whether the keys are 56px or 130px deep. */
+@supports (container-type: size) {
+  .bank {
+    container-type: size;
+  }
+  .bank__white {
+    font-size: clamp(10px, 13cqh, 16px);
+  }
+  .bank__octave {
+    font-size: clamp(10px, 10cqh, 14px);
+  }
+  .bank__black {
+    font-size: clamp(9px, 11cqh, 13px);
+  }
+}
+
+/* A short screen turns the instrument on its side: the readout reads in the
+   left column, and the four banks stay stacked in the right one, so a bank is
+   still seven keys wide instead of four narrow ones. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .freeplay--pad {
+    flex-direction: row;
+    gap: 10px;
+  }
+  .freeplay--pad .readout__name {
+    font-size: 34px;
+  }
+  .freeplay--pad .freeplay__analysis {
+    flex: 0 0 34%;
+    padding: 0 0 0 12px;
+  }
+  .freeplay--pad .freepads {
+    flex: 1 1 auto;
+  }
+  .freeplay--pad .padbar {
+    margin-top: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+}
+
 /* The only thing left that moves is the 90ms press stamp. */
 @media (prefers-reduced-motion: reduce) {
   .piano__white,
-  .piano__black {
+  .piano__black,
+  .bank__white,
+  .bank__black {
     transition: none;
   }
 }
